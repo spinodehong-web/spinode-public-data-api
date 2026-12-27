@@ -1,0 +1,3863 @@
+{
+  "openapi": "3.0.2",
+  "info": {
+    "title": "Spinode Public Data API",
+    "version": "1.0.0",
+    "description": "Fifteen live public-data APIs: supply-chain hazards, website technology stacks, domain DNS and SSL, macroeconomic and FX data, public tenders, SEC filings, clinical trials and FDA recalls, open-source packages, technology communities, Shopify catalogs, App Store ASO, AI research, DeFi yields, cloud outages, and US federal grants. Direct calls use x402 USDC payments on Base or Solana. RapidAPI calls are billed by RapidAPI."
+  },
+  "servers": [
+    {
+      "url": "https://www.spinode.cc/x402",
+      "description": "Production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Public data"
+    }
+  ],
+  "paths": {
+    "/v1/hazard-intel": {
+      "get": {
+        "operationId": "hazardIntel",
+        "summary": "Supply Chain Hazard and Weather Intelligence",
+        "description": "Live natural disasters from NASA EONET, earthquakes from USGS, and weather disruption risks at major ports and logistics hubs from Open-Meteo. Price: $0.005 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "maxItems",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of records to return.",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "includeDisasters",
+            "in": "query",
+            "required": false,
+            "description": "Include NASA natural disaster events.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "includeEarthquakes",
+            "in": "query",
+            "required": false,
+            "description": "Include USGS earthquakes.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "includeHubWeather",
+            "in": "query",
+            "required": false,
+            "description": "Include weather disruption risk for logistics hubs.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "earthquakeFeed",
+            "in": "query",
+            "required": false,
+            "description": "USGS earthquake feed.",
+            "schema": {
+              "type": "string",
+              "default": "4.5_week",
+              "enum": [
+                "significant_week",
+                "4.5_day",
+                "4.5_week",
+                "2.5_day",
+                "2.5_week",
+                "1.0_day"
+              ]
+            }
+          },
+          {
+            "name": "forecastDays",
+            "in": "query",
+            "required": false,
+            "description": "Weather forecast horizon in days.",
+            "schema": {
+              "type": "integer",
+              "default": 3,
+              "minimum": 1,
+              "maximum": 7
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.005,
+            "amountAtomic": "5000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "5000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "5000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tech-stack": {
+      "get": {
+        "operationId": "techStack",
+        "summary": "Website Technology Stack Detector",
+        "description": "Detect website technologies, AI and LLM readiness, security.txt, sitemaps, and marketing signals for one public domain. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "description": "Public domain name, for example stripe.com.",
+            "schema": {
+              "type": "string",
+              "default": "stripe.com",
+              "maxLength": 253
+            }
+          },
+          {
+            "name": "checkAuxiliaryFiles",
+            "in": "query",
+            "required": false,
+            "description": "Check robots.txt, llms.txt, security.txt, and sitemap.xml.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/domain-dns-ssl": {
+      "get": {
+        "operationId": "domainDnsSsl",
+        "summary": "Domain DNS, SSL, and Certificate Intelligence",
+        "description": "Inspect public DNS records, email providers, SPF and DMARC posture, RDAP registration, TLS certificate, and certificate transparency records. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "description": "Public domain name, for example stripe.com.",
+            "schema": {
+              "type": "string",
+              "default": "stripe.com",
+              "maxLength": 253
+            }
+          },
+          {
+            "name": "includeRdap",
+            "in": "query",
+            "required": false,
+            "description": "Include RDAP registrar and expiry information.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "includeTlsCert",
+            "in": "query",
+            "required": false,
+            "description": "Include the live TLS certificate.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "includeCrtSh",
+            "in": "query",
+            "required": false,
+            "description": "Include crt.sh certificate transparency lookup; may increase response time.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/macro-fx": {
+      "get": {
+        "operationId": "macroFx",
+        "summary": "Macroeconomic and Foreign Exchange Intelligence",
+        "description": "World Bank macroeconomic indicators and ECB foreign exchange reference rates with historical changes. Price: $0.005 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "countries",
+            "in": "query",
+            "required": false,
+            "description": "Up to five three-letter country codes. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "USA",
+                "CHN"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "indicators",
+            "in": "query",
+            "required": false,
+            "description": "World Bank indicator codes. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "NY.GDP.MKTP.KD.ZG",
+                "FP.CPI.TOTL.ZG"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "NY.GDP.MKTP.KD.ZG",
+                  "FP.CPI.TOTL.ZG",
+                  "SL.UEM.TOTL.ZS",
+                  "NE.TRD.GNFS.ZS"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "baseCurrency",
+            "in": "query",
+            "required": false,
+            "description": "Three-letter base currency.",
+            "schema": {
+              "type": "string",
+              "default": "USD",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          {
+            "name": "quoteCurrencies",
+            "in": "query",
+            "required": false,
+            "description": "Up to ten three-letter quote currencies. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "EUR",
+                "GBP",
+                "JPY",
+                "CNY"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "fxLookbackDays",
+            "in": "query",
+            "required": false,
+            "description": "Historical FX lookback in days.",
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 7,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "includeWorldBank",
+            "in": "query",
+            "required": false,
+            "description": "Include World Bank indicators.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "includeFxRates",
+            "in": "query",
+            "required": false,
+            "description": "Include ECB exchange rates.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.005,
+            "amountAtomic": "5000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "5000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "5000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/public-tenders": {
+      "get": {
+        "operationId": "publicTenders",
+        "summary": "Public Tenders and Procurement Intelligence",
+        "description": "Live public procurement opportunities and grants from UK Contracts Finder, EU TED, and US Grants.gov. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "description": "Procurement sources. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "uk-contracts-finder",
+                "eu-ted",
+                "us-grants-gov"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "uk-contracts-finder",
+                  "eu-ted",
+                  "us-grants-gov"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "keywords",
+            "in": "query",
+            "required": false,
+            "description": "Optional keywords; omit to return unfiltered notices. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "minItems": 0,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "countries",
+            "in": "query",
+            "required": false,
+            "description": "Optional country filters; omit for all countries. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{2,3}$"
+              },
+              "minItems": 0,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "daysBack",
+            "in": "query",
+            "required": false,
+            "description": "Number of past days to search.",
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 90
+            }
+          },
+          {
+            "name": "maxResultsPerSource",
+            "in": "query",
+            "required": false,
+            "description": "Maximum results per source.",
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 30
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sec-edgar": {
+      "get": {
+        "operationId": "secEdgar",
+        "summary": "SEC EDGAR Filings Intelligence",
+        "description": "Recent SEC EDGAR filings for a US public company, filtered by ticker, form type, and filing date. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "ticker",
+            "in": "query",
+            "required": true,
+            "description": "Required stock ticker, for example AAPL.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 12,
+              "pattern": "^[A-Za-z][A-Za-z0-9.-]{0,11}$"
+            },
+            "example": "AAPL"
+          },
+          {
+            "name": "forms",
+            "in": "query",
+            "required": false,
+            "description": "Form types such as 10-K,10-Q,8-K. Omit for all forms. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9 /-]{0,19}$"
+              },
+              "minItems": 0,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "lookbackDays",
+            "in": "query",
+            "required": false,
+            "description": "Number of past days to search.",
+            "schema": {
+              "type": "integer",
+              "default": 365,
+              "minimum": 1,
+              "maximum": 1825
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of records per source.",
+            "schema": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 25
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fda-trials": {
+      "get": {
+        "operationId": "fdaTrials",
+        "summary": "Clinical Trials and FDA Drug Recalls",
+        "description": "ClinicalTrials.gov v2 studies and OpenFDA drug recall enforcement reports. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Required clinical trial search term.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            },
+            "example": "diabetes"
+          },
+          {
+            "name": "searchBy",
+            "in": "query",
+            "required": false,
+            "description": "Search by medical condition or by general search term.",
+            "schema": {
+              "type": "string",
+              "default": "condition",
+              "enum": [
+                "condition",
+                "term"
+              ]
+            }
+          },
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "description": "Data sources. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "trials",
+                "recalls"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "trials",
+                  "recalls"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Clinical trial recruitment status.",
+            "schema": {
+              "type": "string",
+              "default": "ANY",
+              "enum": [
+                "ANY",
+                "RECRUITING",
+                "NOT_YET_RECRUITING",
+                "ACTIVE_NOT_RECRUITING",
+                "COMPLETED",
+                "TERMINATED",
+                "SUSPENDED",
+                "WITHDRAWN",
+                "ENROLLING_BY_INVITATION",
+                "UNKNOWN"
+              ]
+            }
+          },
+          {
+            "name": "sponsor",
+            "in": "query",
+            "required": false,
+            "description": "Optional trial sponsor filter.",
+            "schema": {
+              "type": "string",
+              "default": "",
+              "minLength": 0,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            }
+          },
+          {
+            "name": "filterRecalls",
+            "in": "query",
+            "required": false,
+            "description": "Filter FDA recalls by the same query; otherwise return the latest drug recalls.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of records per source.",
+            "schema": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 25
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/oss-velocity": {
+      "get": {
+        "operationId": "ossVelocity",
+        "summary": "Open Source Package Velocity",
+        "description": "npm or PyPI package releases, download velocity, and GitHub repository metrics. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "package",
+            "in": "query",
+            "required": true,
+            "description": "Required package name, including scoped npm packages such as @anthropic-ai/sdk.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 214,
+              "pattern": "^(?:@[a-z0-9][a-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]*$"
+            },
+            "example": "react"
+          },
+          {
+            "name": "ecosystem",
+            "in": "query",
+            "required": false,
+            "description": "Package ecosystem.",
+            "schema": {
+              "type": "string",
+              "default": "npm",
+              "enum": [
+                "npm",
+                "pypi"
+              ]
+            }
+          },
+          {
+            "name": "includeGithub",
+            "in": "query",
+            "required": false,
+            "description": "Include GitHub repository metrics.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tech-signals": {
+      "get": {
+        "operationId": "techSignals",
+        "summary": "Technology Community and Launch Signals",
+        "description": "Brand mentions and product launches from Hacker News, Show HN, Lobsters, and Dev.to. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Required brand, product, or topic.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            },
+            "example": "AI"
+          },
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "description": "Community sources. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "hn",
+                "show-hn",
+                "lobsters",
+                "devto"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "hn",
+                  "show-hn",
+                  "lobsters",
+                  "devto"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "matchOnly",
+            "in": "query",
+            "required": false,
+            "description": "Return only matching Lobsters and Dev.to posts; false also includes trending posts.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "daysBack",
+            "in": "query",
+            "required": false,
+            "description": "Hacker News search window in days.",
+            "schema": {
+              "type": "integer",
+              "default": 30,
+              "minimum": 1,
+              "maximum": 365
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of records per source.",
+            "schema": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 25
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/shopify-catalog": {
+      "get": {
+        "operationId": "shopifyCatalog",
+        "summary": "Shopify Store Catalog and Pricing",
+        "description": "Public Shopify storefront products, variants, prices, discounts, and availability. Filters apply to the requested catalog page. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "store",
+            "in": "query",
+            "required": true,
+            "description": "Required public Shopify store domain, for example allbirds.com.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            },
+            "example": "allbirds.com"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Optional product, vendor, type, or tag filter.",
+            "schema": {
+              "type": "string",
+              "default": "",
+              "minLength": 0,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            }
+          },
+          {
+            "name": "availableOnly",
+            "in": "query",
+            "required": false,
+            "description": "Return only products with available variants.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Catalog page number.",
+            "schema": {
+              "type": "integer",
+              "default": 1,
+              "minimum": 1,
+              "maximum": 20
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of products to return.",
+            "schema": {
+              "type": "integer",
+              "default": 10,
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/app-store-aso": {
+      "get": {
+        "operationId": "appStoreAso",
+        "summary": "Apple App Store ASO Intelligence",
+        "description": "Apple App Store application profile and search rankings for up to three keywords. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "appId",
+            "in": "query",
+            "required": true,
+            "description": "Required numeric Apple App Store application ID.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 15,
+              "pattern": "^[0-9]{1,15}$"
+            },
+            "example": "324684580"
+          },
+          {
+            "name": "keywords",
+            "in": "query",
+            "required": false,
+            "description": "Keywords for which to check the app ranking. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "music",
+                "streaming"
+              ],
+              "items": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "required": false,
+            "description": "Two-letter App Store country code.",
+            "schema": {
+              "type": "string",
+              "default": "us",
+              "pattern": "^[a-z]{2}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of top competing apps per keyword.",
+            "schema": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/ai-papers": {
+      "get": {
+        "operationId": "aiPapers",
+        "summary": "AI Papers and Models Radar",
+        "description": "Latest arXiv research papers, Hugging Face daily papers, and trending Hugging Face models. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Optional keyword filter.",
+            "schema": {
+              "type": "string",
+              "default": "",
+              "minLength": 0,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            }
+          },
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "description": "Research sources. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "arxiv",
+                "hf-papers",
+                "hf-models"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "arxiv",
+                  "hf-papers",
+                  "hf-models"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "categories",
+            "in": "query",
+            "required": false,
+            "description": "arXiv categories. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "cs.AI",
+                "cs.CL"
+              ],
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z-]+(?:\\.[A-Za-z-]+)?$"
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of records per source.",
+            "schema": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 25
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/defi-yields": {
+      "get": {
+        "operationId": "defiYields",
+        "summary": "DeFi TVL and Yield Signals",
+        "description": "DeFiLlama protocol total value locked and yield pool signals. Datasets are refreshed periodically and include pools and protocols with at least $100,000 TVL. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "description": "Data sources. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "protocols",
+                "yields"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "protocols",
+                  "yields"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "chains",
+            "in": "query",
+            "required": false,
+            "description": "Optional blockchain names, for example Ethereum,Base. Omit for all chains. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [],
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9 .-]{1,40}$"
+              },
+              "minItems": 0,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Optional exact protocol category, applied to protocols only.",
+            "schema": {
+              "type": "string",
+              "default": "",
+              "minLength": 0,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "description": "Optional protocol or pool name filter.",
+            "schema": {
+              "type": "string",
+              "default": "",
+              "minLength": 0,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            }
+          },
+          {
+            "name": "minTvlUsd",
+            "in": "query",
+            "required": false,
+            "description": "Minimum total value locked in USD.",
+            "schema": {
+              "type": "integer",
+              "default": 10000000,
+              "minimum": 100000,
+              "maximum": 1000000000000
+            }
+          },
+          {
+            "name": "minApy",
+            "in": "query",
+            "required": false,
+            "description": "Minimum yield pool APY percentage.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 5000
+            }
+          },
+          {
+            "name": "stablecoinOnly",
+            "in": "query",
+            "required": false,
+            "description": "Return only stablecoin yield pools.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Yield pool sorting; protocols are sorted by TVL.",
+            "schema": {
+              "type": "string",
+              "default": "tvl",
+              "enum": [
+                "tvl",
+                "apy"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of records per source.",
+            "schema": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 25
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cloud-outages": {
+      "get": {
+        "operationId": "cloudOutages",
+        "summary": "SaaS and Cloud Outage Monitor",
+        "description": "Current service status, degraded components, and incidents for major SaaS and cloud providers. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "providers",
+            "in": "query",
+            "required": false,
+            "description": "Providers to monitor, up to eight. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "github",
+                "cloudflare",
+                "openai"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "github",
+                  "cloudflare",
+                  "openai",
+                  "anthropic",
+                  "vercel",
+                  "twilio",
+                  "supabase",
+                  "linear",
+                  "figma",
+                  "atlassian",
+                  "discord",
+                  "npm",
+                  "render",
+                  "netlify",
+                  "digitalocean",
+                  "sentry",
+                  "snowflake"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 8
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "incidentLimit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum recent incidents per provider; zero disables recent incident lookup.",
+            "schema": {
+              "type": "integer",
+              "default": 3,
+              "minimum": 0,
+              "maximum": 10
+            }
+          },
+          {
+            "name": "onlyDegraded",
+            "in": "query",
+            "required": false,
+            "description": "Return only providers with degraded service.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/us-grants": {
+      "get": {
+        "operationId": "usGrants",
+        "summary": "US Federal Grants and Awards",
+        "description": "Search US Grants.gov funding opportunities and USAspending federal grant and contract awards. Price: $0.010 USDC per direct x402 call.",
+        "tags": [
+          "Public data"
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Required funding or award search term.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            },
+            "example": "artificial intelligence"
+          },
+          {
+            "name": "sources",
+            "in": "query",
+            "required": false,
+            "description": "Funding sources. Use a comma-separated value.",
+            "schema": {
+              "type": "array",
+              "default": [
+                "opportunities",
+                "grant-awards",
+                "contracts"
+              ],
+              "items": {
+                "type": "string",
+                "enum": [
+                  "opportunities",
+                  "grant-awards",
+                  "contracts"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 5
+            },
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Grants.gov opportunity status.",
+            "schema": {
+              "type": "string",
+              "default": "all",
+              "enum": [
+                "all",
+                "posted",
+                "forecasted"
+              ]
+            }
+          },
+          {
+            "name": "agency",
+            "in": "query",
+            "required": false,
+            "description": "Optional agency name filter applied within the retrieved results.",
+            "schema": {
+              "type": "string",
+              "default": "",
+              "minLength": 0,
+              "maxLength": 100,
+              "pattern": "^[^\\x00-\\x1f\\x7f]*$"
+            }
+          },
+          {
+            "name": "minAmount",
+            "in": "query",
+            "required": false,
+            "description": "Minimum award amount in USD; applies to awards only.",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 1000000000000
+            }
+          },
+          {
+            "name": "daysBack",
+            "in": "query",
+            "required": false,
+            "description": "Award search window in days.",
+            "schema": {
+              "type": "integer",
+              "default": 365,
+              "minimum": 1,
+              "maximum": 1825
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum number of records per source.",
+            "schema": {
+              "type": "integer",
+              "default": 5,
+              "minimum": 1,
+              "maximum": 25
+            }
+          }
+        ],
+        "security": [],
+        "x-x402": {
+          "price": {
+            "currency": "USDC",
+            "amountUsd": 0.01,
+            "amountAtomic": "10000",
+            "decimals": 6,
+            "unit": "request"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xAe1410e767211AdBC3C51eb46C89D3Db93bEAf7C",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "decimals": 6,
+                "name": "USD Coin",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+              "amount": "10000",
+              "asset": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+              "payTo": "Hw58EprjpWj57ofxx5sHBJQcJ4E8QmxyfEVsNLm3JKot",
+              "maxTimeoutSeconds": 120,
+              "extra": {
+                "feePayer": "DeXterR2kQm8AvRHnNPatWkE46TfAcMeBDjb6FySoAb8",
+                "decimals": 6
+              }
+            }
+          ]
+        },
+        "responses": {
+          "200": {
+            "description": "Live public data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "endpoint",
+                    "fetchedAt",
+                    "count",
+                    "data",
+                    "errors"
+                  ],
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "pipeline": {
+                      "type": "string"
+                    },
+                    "fetchedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "cached": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    "summary": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-RESPONSE": {
+                "description": "Base64-encoded x402 v2 settlement response.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query parameters or malformed payment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "PAYMENT-REQUIRED": {
+                "description": "Base64-encoded x402 v2 payment requirements.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Invalid RapidAPI proxy secret or non-public destination.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate or concurrency limit exceeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Upstream data source failed; no payment settled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Payment facilitator unavailable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {}
+  },
+  "x-rapidapi-proxy": {
+    "header": "X-RapidAPI-Proxy-Secret",
+    "description": "Configured as a provider-side proxy secret in RapidAPI Hub; never supplied by end users."
+  }
+}
