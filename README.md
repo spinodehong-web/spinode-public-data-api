@@ -165,6 +165,10 @@ The same public-data pipelines are also published as Apify Actors for batch runs
 
 All Actors by Spinode: https://apify.com/spinodehong
 
+## Competitor monitoring tutorial
+
+[Track competitor Shopify catalogs, tech stacks, and hiring signals via API](./tutorials/competitor-monitoring.md) combines RapidAPI snapshots with scheduled Apify Actor runs to produce JSON and Markdown reports. The standalone Python script is [examples/competitor_watch.py](./examples/competitor_watch.py).
+
 ## Data sources
 
 Endpoints aggregate official or public sources, including NASA EONET, USGS, Open-Meteo, the World Bank, the ECB, SEC EDGAR, ClinicalTrials.gov, openFDA, npm, PyPI, GitHub, Hacker News, Lobsters, DEV, arXiv, Hugging Face, DeFiLlama, public status pages, UK Contracts Finder, EU TED, Grants.gov, USAspending, public DNS/RDAP/certificate transparency records, public Shopify storefronts, and Apple's public App Store APIs. Data belongs to its original publishers and is subject to their terms.
